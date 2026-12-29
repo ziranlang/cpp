@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "ziran/cpp",
+  "license": "BSD-3-Clause",
+  "description": "Preprocess assembly source with macros, comments and conditional directives.",
+  "entries": {"assembly": {"source": "assembly.c", "kind": "library"}},
+  "hosts": {"include": ["cpp.h", "cpp.c", "preprocess.h"]},
+  "assets": ["LICENSE"]
+}
