@@ -32,6 +32,9 @@ struct Context {
   const char *const *dirs;
   size_t dir_count;
   int (*include)(Context *, const char *, int, int);
+  /* Other source languages supply their own predefined macros and handle
+   * active language directives. Return zero on success or -1 on failure. */
+  int (*directive)(Context *, const char *, const char *, const char *);
 };
 
 static int fail(Context *c, const char *reason, const char *detail) {
@@ -588,6 +591,8 @@ static int directive(Context *c, const char *p, Branch *stack, int *level, int d
     int rc = c->include(c, name, local, depth + 1);
     free(name);
     return rc;
+  } else if (c->directive) {
+    return c->directive(c, word, end, p);
   } else if (*word && word == end && !isspace((unsigned char)word[0])) {
     return fail(c, "invalid directive: ", word);
   } else if (*word && *(word - 1) == '#') {
@@ -678,7 +683,7 @@ static int process(Context *c, char *source, int depth) {
 
 static int preprocess(Context *c, char *source, const char *const *defines,
                       size_t count, char **output) {
-  int rc = define_macro(c, "__ASSEMBLER__", 1);
+  int rc = c->directive ? 0 : define_macro(c, "__ASSEMBLER__", 1);
   for (size_t i = 0; i < count && !rc; i++) {
     rc = define_macro(c, defines[i] ? defines[i] : "", 1);
   }
